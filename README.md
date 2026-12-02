@@ -19,7 +19,7 @@ pip install pymupdf python-pptx
 
 ## 사용
 
-1. `assets/SYSONG_PPT_THEME.html`을 복사해 HTML에서 편집합니다. 브라우저에서 ←/→로 넘겨 보고, 설명 버튼(D)으로 슬라이드별 설명(`<aside class="desc">`)을 볼 수 있습니다.
+1. `assets/SYSONG_PPT_THEME.html`을 복사해 HTML에서 편집합니다. 브라우저에서 ←/→로 넘겨 보고, 설명 버튼(D)으로 슬라이드별 설명(`<aside class="desc">`)을 볼 수 있습니다. 전체화면(F), 전체 보기(A)와 클릭 이동, 넘침 표시, 쪽번호 자동 입력을 지원합니다.
 2. 최종 변환:
 
 ```

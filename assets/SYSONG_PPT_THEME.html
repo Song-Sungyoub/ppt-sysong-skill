@@ -106,7 +106,11 @@
       transform: translate(-50%, -50%) scale(var(--s, .5)); }
     body:not(.all) .slide:not(.on) { display: none; }
     body.all { padding-bottom: 80px; }
-    body.all .slide { zoom: var(--z, 1); }
+    body.all .slide { zoom: var(--z, 1); cursor: pointer; }
+    /* 넘침 표시: 전체 보기에서만 보이며 PDF에는 나오지 않는다 */
+    body.all .slide.overflow { outline: 12px solid #E5484D; }
+    body.all .slide.overflow::after { content: "넘침"; position: absolute; top: 0; right: 0; padding: 8px 24px;
+      background: #E5484D; color: #fff; font-size: 40px; font-weight: 700; }
   }
   /* 설명 패널: 버튼 막대 위에 뜨는 글래스 카드 */
   .ui-panel { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); width: min(960px, calc(100% - 32px)); height: 152px;
@@ -156,7 +160,7 @@
       <div><span>04</span>향후 계획</div>
     </div>
   </div>
-  <div class="foot">회사명 · 사내 발표<span class="no">2</span></div>
+  <div class="foot">회사명 · 사내 발표<span class="no"></span></div>
 </section>
 
 <!-- 3. 간지 -->
@@ -182,7 +186,7 @@
       </li>
     </ul>
   </div>
-  <div class="foot">회사명 · 사내 발표<span class="no">4</span></div>
+  <div class="foot">회사명 · 사내 발표<span class="no"></span></div>
 </section>
 
 <!-- 5. 2단 비교 -->
@@ -199,7 +203,7 @@
       </div>
     </div>
   </div>
-  <div class="foot">회사명 · 사내 발표<span class="no">5</span></div>
+  <div class="foot">회사명 · 사내 발표<span class="no"></span></div>
 </section>
 
 <!-- 6. 표 -->
@@ -215,7 +219,7 @@
       <tr><td>4</td><td>업무 항목</td><td>담당자</td><td>미정</td><td><span class="badge b-hold">보류</span></td></tr>
     </table>
   </div>
-  <div class="foot">회사명 · 사내 발표<span class="no">6</span></div>
+  <div class="foot">회사명 · 사내 발표<span class="no"></span></div>
 </section>
 
 <!-- 7. 수치 강조 -->
@@ -230,7 +234,7 @@
     </div>
     <div class="note">결론 또는 시사점을 한 줄로 정리</div>
   </div>
-  <div class="foot">회사명 · 사내 발표<span class="no">7</span></div>
+  <div class="foot">회사명 · 사내 발표<span class="no"></span></div>
 </section>
 
 <!-- 8. 마무리 -->
@@ -241,7 +245,7 @@
   <div class="stripe"></div>
 </section>
 
-<!-- 화면 보기 도구: ←/→·Space 넘기기, D 설명, A 전체 보기. PDF·PPTX에는 나오지 않는다. -->
+<!-- 화면 보기 도구: ←/→·Space 넘기기, D 설명, A 전체 보기, F 전체화면. PDF·PPTX에는 나오지 않는다. -->
 <div class="ui-panel" id="descBox" hidden></div>
 <div class="ui-bar">
   <button id="prev" title="이전 (←)">◀</button>
@@ -249,11 +253,23 @@
   <button id="next" title="다음 (→)">▶</button>
   <button id="descBtn" aria-pressed="false" title="설명 (D)">설명</button>
   <button id="allBtn" aria-pressed="false" title="전체 보기 (A)">전체 보기</button>
+  <button id="fsBtn" aria-pressed="false" title="전체화면 (F)">전체화면</button>
 </div>
 <script>
   const slides = [...document.querySelectorAll('.slide')];
   const $ = id => document.getElementById(id);
   let i = 0;
+  // 쪽번호 자동: 본문 슬라이드 바닥글에 실제 순서를 넣는다 (PDF 변환에도 반영)
+  slides.forEach((s, k) => s.querySelectorAll('.foot .no').forEach(el => el.textContent = k + 1));
+  // 넘침 검사: 슬라이드나 본문 영역(.body)을 벗어난 내용이 있으면 표시하고 번호 목록을 돌려준다
+  function checkOverflow() {
+    const b = document.body, wasAll = b.classList.contains('all');
+    b.classList.add('all');
+    const over = el => el && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+    const bad = slides.filter(s => s.classList.toggle('overflow', over(s) || over(s.querySelector(':scope > .body'))));
+    if (!wasAll) b.classList.remove('all');
+    return bad.map(s => slides.indexOf(s) + 1);
+  }
   function fit() {
     const p = $('descBox').hidden ? 0 : 240;  // 패널(152) + 버튼 막대·여백
     document.body.style.setProperty('--p', p + 'px');
@@ -278,20 +294,29 @@
   }
   function toggle(btn, on) { btn.setAttribute('aria-pressed', on); }
   function toggleDesc() { const box = $('descBox'); box.hidden = !box.hidden; toggle($('descBtn'), !box.hidden); fit(); tone(); }
-  function toggleAll() { toggle($('allBtn'), document.body.classList.toggle('all')); show(i); }
+  function toggleAll() { const on = document.body.classList.toggle('all'); toggle($('allBtn'), on); if (on) checkOverflow(); show(i); }
+  function toggleFs() {
+    const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    req?.catch(() => {});  // 브라우저가 거부하면 그대로 둔다
+  }
+  document.addEventListener('fullscreenchange', () => toggle($('fsBtn'), !!document.fullscreenElement));
+  // 전체 보기에서 슬라이드를 누르면 그 장의 한 장 보기로 이동
+  slides.forEach((s, k) => s.addEventListener('click', () => { if (document.body.classList.contains('all')) { i = k; toggleAll(); } }));
   $('prev').onclick = () => show(i - 1);
   $('next').onclick = () => show(i + 1);
   $('descBtn').onclick = toggleDesc;
   $('allBtn').onclick = toggleAll;
+  $('fsBtn').onclick = toggleFs;
   addEventListener('keydown', e => {
-    if (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.key;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)) show(i + 1);
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) show(i - 1);
     else if (k === 'Home') show(0);
     else if (k === 'End') show(slides.length - 1);
-    else if (k === 'd' || k === 'D') toggleDesc();
-    else if (k === 'a' || k === 'A') toggleAll();
+    else if (e.code === 'KeyD') toggleDesc();
+    else if (e.code === 'KeyA') toggleAll();
+    else if (e.code === 'KeyF') toggleFs();
     else return;
     e.preventDefault();
   });
