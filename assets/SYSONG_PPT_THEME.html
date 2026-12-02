@@ -108,8 +108,12 @@
     body.all { padding-bottom: 80px; }
     body.all .slide { zoom: var(--z, 1); }
   }
-  .ui-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 200px; padding: 20px 32px 76px; overflow: auto;
-    background: #fff; border-top: 4px solid var(--sky); font-size: 18px; line-height: 1.6; }
+  /* 설명 패널: 버튼 막대 위에 뜨는 글래스 카드 */
+  .ui-panel { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); width: min(960px, calc(100% - 32px)); height: 152px;
+    padding: 16px 24px; overflow: auto; border-radius: 16px; font-size: 18px; line-height: 1.6; color: var(--ink);
+    background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.7);
+    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 8px 32px rgba(0,30,70,.18); }
   .ui-panel[hidden] { display: none; }
   /* 글래스모피즘 플로팅 버튼: 마우스가 2.5초 멈추면 숨김 */
   .ui-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
@@ -251,7 +255,7 @@
   const $ = id => document.getElementById(id);
   let i = 0;
   function fit() {
-    const p = $('descBox').hidden ? 0 : 200;
+    const p = $('descBox').hidden ? 0 : 240;  // 패널(152) + 버튼 막대·여백
     document.body.style.setProperty('--p', p + 'px');
     document.body.style.setProperty('--s', Math.min(innerWidth / 1920, (innerHeight - p) / 1080));
     document.body.style.setProperty('--z', (document.documentElement.clientWidth - 80) / 1920);
