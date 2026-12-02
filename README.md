@@ -19,11 +19,11 @@ pip install pymupdf python-pptx
 
 ## 사용
 
-1. `assets/SYSONG_PPT_THEME.html`을 복사해 HTML에서 편집합니다.
+1. `assets/SYSONG_PPT_THEME.html`을 복사해 HTML에서 편집합니다. 브라우저에서 ←/→로 넘겨 보고, 설명 버튼(D)으로 슬라이드별 설명(`<aside class="desc">`)을 볼 수 있습니다.
 2. 최종 변환:
 
 ```
 python scripts/convert.py 발표명.html -o out
 ```
 
-`out/발표명.pdf`와 `out/발표명.pptx`가 생성됩니다. PPTX는 슬라이드별 이미지로 만들어지므로 수정은 HTML에서 합니다.
+`out/발표명.pdf`와 `out/발표명.pptx`가 생성됩니다. PPTX는 슬라이드별 이미지로 만들어지므로 수정은 HTML에서 합니다. 설명은 PPTX 발표자 노트로 들어갑니다.

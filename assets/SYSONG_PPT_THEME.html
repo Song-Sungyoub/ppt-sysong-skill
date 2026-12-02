@@ -97,12 +97,32 @@
   .end h1 { font-size: 140px; font-weight: 800; }
   .end p { font-size: 36px; margin-top: 32px; color: var(--sky); }
   .end .stripe { position: absolute; bottom: 0; left: 0; width: 100%; height: 24px; background: linear-gradient(90deg, var(--sky) 0 70%, var(--gray) 70%); }
+
+  /* 화면 보기: 한 장씩 창 크기에 맞춰 표시 (인쇄·PDF에는 영향 없음) */
+  .desc { display: none; }
+  @media screen {
+    body:not(.all) { height: 100vh; overflow: hidden; }
+    body:not(.all) .slide { position: fixed; left: 50%; top: calc((100vh - 56px - var(--p, 0px)) / 2); margin: 0;
+      transform: translate(-50%, -50%) scale(var(--s, .5)); }
+    body:not(.all) .slide:not(.on) { display: none; }
+    body.all { padding-bottom: 56px; }
+  }
+  .ui-panel { position: fixed; left: 0; right: 0; bottom: 56px; height: 200px; padding: 20px 32px; overflow: auto;
+    background: #fff; border-top: 4px solid var(--sky); font-size: 18px; line-height: 1.6; }
+  .ui-panel[hidden] { display: none; }
+  .ui-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 12px;
+    background: var(--navy); color: #fff; font-size: 18px; }
+  .ui-bar button { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); padding: 6px 16px; cursor: pointer; }
+  .ui-bar button:hover, .ui-bar button[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); }
+  .ui-bar .num { min-width: 80px; text-align: center; }
+  @media print { .ui-bar, .ui-panel { display: none !important; } }
 </style>
 </head>
 <body>
 
 <!-- 1. 표지 -->
 <section class="slide cover">
+  <aside class="desc">표지. 발표 제목, 부제목, 부서·발표자·날짜를 입력한다.</aside>
   <div class="bar"></div>
   <div class="inner">
     <div class="tag">사내 발표</div>
@@ -114,6 +134,7 @@
 
 <!-- 2. 목차 -->
 <section class="slide">
+  <aside class="desc">목차. 간지 번호와 제목을 맞춘다. 4개 이하 권장.</aside>
   <div class="head"><h2>목차</h2></div>
   <div class="body">
     <div class="toc">
@@ -128,6 +149,7 @@
 
 <!-- 3. 간지 -->
 <section class="slide divider">
+  <aside class="desc">섹션 간지. 큰 번호와 섹션 제목, 한 줄 설명.</aside>
   <div class="num">01</div>
   <h2>추진 배경</h2>
   <p>섹션 설명을 한 줄로 입력</p>
@@ -135,6 +157,7 @@
 
 <!-- 4. 본문(글머리) -->
 <section class="slide">
+  <aside class="desc">본문 글머리. 항목 5개 이내, 항목당 2줄 이내. 하위 목록은 보조 설명.</aside>
   <div class="head"><h2>슬라이드 제목</h2><span class="sec">01 추진 배경</span></div>
   <div class="body">
     <ul class="bul">
@@ -152,6 +175,7 @@
 
 <!-- 5. 2단 비교 -->
 <section class="slide">
+  <aside class="desc">2단 비교. 왼쪽 현재, 오른쪽(남색 카드) 개선 방향.</aside>
   <div class="head"><h2>2단 비교</h2><span class="sec">02 주요 내용</span></div>
   <div class="body">
     <div class="cols">
@@ -168,6 +192,7 @@
 
 <!-- 6. 표 -->
 <section class="slide">
+  <aside class="desc">표. 상태 배지는 완료(남색), 진행(하늘색), 보류(회색). 미확인 값은 미정.</aside>
   <div class="head"><h2>진행 현황</h2><span class="sec">03 진행 현황</span></div>
   <div class="body">
     <table>
@@ -183,6 +208,7 @@
 
 <!-- 7. 수치 강조 -->
 <section class="slide">
+  <aside class="desc">수치 강조 3개와 결론 한 줄. 확인된 수치만 쓴다.</aside>
   <div class="head"><h2>주요 성과</h2><span class="sec">03 진행 현황</span></div>
   <div class="body">
     <div class="kpis">
@@ -197,10 +223,61 @@
 
 <!-- 8. 마무리 -->
 <section class="slide end">
+  <aside class="desc">마무리 슬라이드. 질의응답으로 넘어가며 연락처가 필요하면 p에 추가한다.</aside>
   <h1>감사합니다</h1>
   <p>Q &amp; A</p>
   <div class="stripe"></div>
 </section>
+
+<!-- 화면 보기 도구: ←/→·Space 넘기기, D 설명, A 전체 보기. PDF·PPTX에는 나오지 않는다. -->
+<div class="ui-panel" id="descBox" hidden></div>
+<div class="ui-bar">
+  <button id="prev" title="이전 (←)">◀</button>
+  <span class="num" id="num"></span>
+  <button id="next" title="다음 (→)">▶</button>
+  <button id="descBtn" aria-pressed="false" title="설명 (D)">설명</button>
+  <button id="allBtn" aria-pressed="false" title="전체 보기 (A)">전체 보기</button>
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const $ = id => document.getElementById(id);
+  let i = 0;
+  function fit() {
+    const p = $('descBox').hidden ? 0 : 200;
+    document.body.style.setProperty('--p', p + 'px');
+    document.body.style.setProperty('--s', Math.min(innerWidth / 1920, (innerHeight - 56 - p) / 1080));
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    $('num').textContent = `${i + 1} / ${slides.length}`;
+    $('descBox').innerHTML = slides[i].querySelector('.desc')?.innerHTML || '이 슬라이드에는 설명이 없습니다.';
+    history.replaceState(null, '', '#' + (i + 1));
+    if (document.body.classList.contains('all')) slides[i].scrollIntoView();
+  }
+  function toggle(btn, on) { btn.setAttribute('aria-pressed', on); }
+  function toggleDesc() { const box = $('descBox'); box.hidden = !box.hidden; toggle($('descBtn'), !box.hidden); fit(); }
+  function toggleAll() { toggle($('allBtn'), document.body.classList.toggle('all')); show(i); }
+  $('prev').onclick = () => show(i - 1);
+  $('next').onclick = () => show(i + 1);
+  $('descBtn').onclick = toggleDesc;
+  $('allBtn').onclick = toggleAll;
+  addEventListener('keydown', e => {
+    if (e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)) show(i + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) show(i - 1);
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'd' || k === 'D') toggleDesc();
+    else if (k === 'a' || k === 'A') toggleAll();
+    else return;
+    e.preventDefault();
+  });
+  addEventListener('resize', fit);
+  fit();
+  show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
 
 </body>
 </html>

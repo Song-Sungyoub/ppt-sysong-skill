@@ -7,6 +7,7 @@
 """
 import argparse
 import os
+from html import unescape
 import re
 import shutil
 import subprocess
@@ -47,7 +48,16 @@ def html_to_pdf(html: Path, pdf: Path):
         sys.exit("PDF 생성 실패")
 
 
-def pdf_to_pptx(pdf: Path, pptx: Path):
+def slide_descs(html_text: str):
+    """슬라이드별 <aside class="desc"> 설명을 텍스트로 추출한다. 없으면 빈 문자열."""
+    out = []
+    for sec in re.findall(r'<section\s+class="slide\b.*?</section>', html_text, re.S):
+        m = re.search(r'<aside\s+class="desc">(.*?)</aside>', sec, re.S)
+        out.append(unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else "")
+    return out
+
+
+def pdf_to_pptx(pdf: Path, pptx: Path, notes: list):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)  # 16:9 (13.333 x 7.5 in)
     with pymupdf.open(pdf) as doc, tempfile.TemporaryDirectory() as tmp:
@@ -57,6 +67,8 @@ def pdf_to_pptx(pdf: Path, pptx: Path):
             pix.save(png)
             slide = prs.slides.add_slide(prs.slide_layouts[6])  # 빈 레이아웃
             slide.shapes.add_picture(str(png), 0, 0, prs.slide_width, prs.slide_height)
+            if i < len(notes) and notes[i]:
+                slide.notes_slide.notes_text_frame.text = notes[i]  # 설명 → 발표자 노트
         prs.save(pptx)
         return len(doc), doc[0].rect
 
@@ -72,10 +84,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     pdf, pptx = out / f"{html.stem}.pdf", out / f"{html.stem}.pptx"
 
+    descs = slide_descs(html.read_text(encoding="utf-8"))
     html_to_pdf(html, pdf)
-    pages, rect = pdf_to_pptx(pdf, pptx)
+    pages, rect = pdf_to_pptx(pdf, pptx, descs)
 
-    expected = len(re.findall(r'<section\s+class="slide\b', html.read_text(encoding="utf-8")))
+    expected = len(descs)
     ratio_ok = abs(rect.width / rect.height - 16 / 9) < 0.01
     print(f"PDF : {pdf}\nPPTX: {pptx}\n슬라이드 {expected}장 / PDF {pages}페이지 / 페이지 비율 16:9={ratio_ok}")
     if pages != expected or not ratio_ok:
