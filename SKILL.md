@@ -1,6 +1,6 @@
 ---
 name: ppt-sysong-skill
-description: SYSONG 사내 발표 자료를 1920x1080 고정 HTML 슬라이드로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
+description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
 ---
 
 # ppt-sysong-skill
@@ -17,10 +17,10 @@ description: SYSONG 사내 발표 자료를 1920x1080 고정 HTML 슬라이드�
 1. 새 발표는 `assets/SYSONG_PPT_THEME.html`을 작업 폴더에 `발표명.html`로 복사해서 시작한다. 원본 테마는 수정하지 않는다.
 2. 견본 슬라이드(`<section class="slide ...">`)를 복제·삭제해 내용을 채운다. `<style>`, 하단 도구 막대(`.ui-bar`, `.ui-panel`)와 `<script>`는 테마 변경 요청이 없으면 그대로 둔다.
 3. 각 슬라이드의 첫 자식으로 `<aside class="desc">설명</aside>`을 둔다. 슬라이드의 의도, 발표 멘트, 출처와 근거를 적는다. 화면에는 설명 버튼을 눌렀을 때만 보이고, PDF에는 나오지 않으며, PPTX에서는 발표자 노트로 들어간다.
-4. 편집할 때마다 브라우저로 열어 확인한다. 각 `.slide`가 1920x1080이고 내용이 넘치지 않아야 한다. 아래 검사는 전체 보기 상태에서 실행한다.
+4. 편집할 때마다 브라우저로 열어 확인한다. 각 `.slide`가 16:9 비율을 유지하고 내용이 넘치지 않아야 한다. 아래 검사는 전체 보기 상태에서 실행한다.
    ```js
    document.body.classList.add('all');
-   [...document.querySelectorAll('.slide')].map((s,i)=>i+1+':'+(s.scrollHeight>1080||s.scrollWidth>1920?'넘침':'OK'))
+   [...document.querySelectorAll('.slide')].map((s,i)=>i+1+':'+(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'넘침':'OK'))
    ```
 5. 사용자가 최종 변환을 요청하면 실행한다.
    ```
@@ -30,7 +30,7 @@ description: SYSONG 사내 발표 자료를 1920x1080 고정 HTML 슬라이드�
 
 ## 화면 보기
 
-브라우저에서는 슬라이드가 한 장씩 창 크기에 맞춰 표시된다. 슬라이드 원본 크기는 1920x1080 그대로다.
+브라우저에서는 슬라이드가 한 장씩 창 크기에 맞춰 표시된다. 16:9 비율은 항상 유지된다.
 
 | 조작 | 동작 |
 | --- | --- |
@@ -43,7 +43,8 @@ description: SYSONG 사내 발표 자료를 1920x1080 고정 HTML 슬라이드�
 
 ## 디자인 규칙
 
-- 슬라이드 크기는 1920x1080 고정이다. 확대·축소나 반응형 레이아웃을 넣지 않는다.
+- 슬라이드는 16:9 비율만 고정한다. 화면에서는 창 크기에 맞춰 확대·축소된다.
+- 슬라이드 안 요소는 1920x1080 기준 좌표(px)로 배치한다. 화면 비율에 따라 배치가 바뀌는 반응형 레이아웃은 넣지 않는다.
 - 색은 테마 변수만 쓴다. 포인트 컬러는 3색이며 그 외에는 흰색, `--ink`, `--line`, 연한 배경 `#F4F8FC`만 쓴다.
 
   | 변수 | 색 | Pantone | 용도 |
@@ -76,6 +77,6 @@ description: SYSONG 사내 발표 자료를 1920x1080 고정 HTML 슬라이드�
 ## 변환 참고
 
 - 필요 도구: Edge 또는 Chrome, Python 3, `pymupdf`, `python-pptx`(`pip install pymupdf python-pptx`).
-- PPTX는 슬라이드마다 1920x1080 이미지 한 장으로 들어간다. PPT에서 글자를 고칠 수 없으므로 수정은 HTML에서 하고 다시 변환한다.
+- PPTX는 슬라이드마다 16:9 이미지(1920x1080 해상도) 한 장으로 들어간다. PPT에서 글자를 고칠 수 없으므로 수정은 HTML에서 하고 다시 변환한다.
 - `.desc` 설명은 PPTX 발표자 노트로 들어간다. 도구 막대와 설명 패널은 PDF·PPTX에 나오지 않는다.
 - 웹 글꼴은 변환할 때 인터넷이 필요하다. 인터넷이 없으면 맑은 고딕으로 출력된다.

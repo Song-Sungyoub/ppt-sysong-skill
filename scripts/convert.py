@@ -1,7 +1,7 @@
 """SYSONG 발표 HTML을 PDF와 PPTX로 변환한다.
 
 사용법: python convert.py <slides.html> [-o 출력폴더]
-- PDF: Edge/Chrome 헤드리스 인쇄 (슬라이드 1장 = 1페이지, 1920x1080)
+- PDF: Edge/Chrome 헤드리스 인쇄 (슬라이드 1장 = 1페이지, 16:9)
 - PPTX: PDF 각 페이지를 1920x1080 이미지로 렌더링해 16:9 슬라이드에 꽉 채움
   ponytail: PPTX는 이미지 슬라이드라 PPT에서 글자 편집 불가. 편집은 HTML에서 한다.
 """

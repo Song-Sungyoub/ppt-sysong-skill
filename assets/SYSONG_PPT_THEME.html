@@ -17,7 +17,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #D9DADD; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
 
-  /* 슬라이드 프레임: 1920x1080 고정 */
+  /* 슬라이드 프레임: 16:9 비율 고정. 1920x1080은 설계 기준 좌표이며 화면에서는 창 크기에 맞춰 확대·축소된다. */
   .slide {
     position: relative; width: 1920px; height: 1080px; margin: 40px auto;
     background: var(--bg); overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,.15);
@@ -106,6 +106,7 @@
       transform: translate(-50%, -50%) scale(var(--s, .5)); }
     body:not(.all) .slide:not(.on) { display: none; }
     body.all { padding-bottom: 56px; }
+    body.all .slide { zoom: var(--z, 1); }
   }
   .ui-panel { position: fixed; left: 0; right: 0; bottom: 56px; height: 200px; padding: 20px 32px; overflow: auto;
     background: #fff; border-top: 4px solid var(--sky); font-size: 18px; line-height: 1.6; }
@@ -246,6 +247,7 @@
     const p = $('descBox').hidden ? 0 : 200;
     document.body.style.setProperty('--p', p + 'px');
     document.body.style.setProperty('--s', Math.min(innerWidth / 1920, (innerHeight - 56 - p) / 1080));
+    document.body.style.setProperty('--z', (document.documentElement.clientWidth - 80) / 1920);
   }
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));

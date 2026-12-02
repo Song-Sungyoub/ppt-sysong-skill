@@ -1,6 +1,6 @@
 # ppt-sysong-skill
 
-1920x1080 HTML 슬라이드로 사내 발표 자료를 만들고, 최종본을 PPTX와 PDF로 변환하는 에이전트 스킬입니다. Claude Code, Codex 등 `SKILL.md` 호환 에이전트에서 사용할 수 있습니다.
+16:9 비율 HTML 슬라이드로 사내 발표 자료를 만들고, 최종본을 PPTX와 PDF로 변환하는 에이전트 스킬입니다. Claude Code, Codex 등 `SKILL.md` 호환 에이전트에서 사용할 수 있습니다.
 
 포인트 컬러: `#004A8F` (P104-16C), `#00A1E4` (P112-7C), `#807F83` (P179-10C)
 
