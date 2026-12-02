@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SYSONG_PPT_THEME</title>
+<title>SYSONG_PPT_THEME B_minimal</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root {
@@ -141,6 +141,41 @@
   }
   .ui-bar .num { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); }
   @media print { .ui-bar, .ui-panel { display: none !important; } }
+</style>
+<style>
+  /* 시안 B: 미니멀 화이트 — 흰 바탕, 큰 글자, 얇은 선, 색은 포인트로만 */
+  .cover, .divider, .end { background: #fff; color: var(--ink); }
+  .cover .bar { top: auto; bottom: 0; width: 100%; height: 16px; background: linear-gradient(90deg, var(--navy) 0 70%, var(--sky) 70% 90%, var(--gray) 90%); }
+  .cover .inner { top: 340px; }
+  .cover h1 { color: var(--navy); font-size: 112px; }
+  .cover .sub { color: var(--gray); opacity: 1; }
+  .cover .meta { color: var(--gray); opacity: 1; }
+  .cover .meta b { color: var(--navy); }
+  .head { height: 200px; align-items: flex-end; padding-bottom: 28px; border-bottom: 0; }
+  .head::before { display: none; }
+  .head h2 { font-size: 64px; }
+  .body { top: 200px; }
+  .foot::before { height: 2px; background: var(--line); }
+  ul.bul > li::before { width: 24px; height: 4px; top: 30px; }
+  .toc div { border-bottom-width: 1px; }
+  .toc span { font-weight: 200; font-size: 80px; }
+  .divider .num { color: var(--sky); font-weight: 200; font-size: 280px; top: 220px; }
+  .divider h2 { color: var(--navy); }
+  .divider p { color: var(--gray); opacity: 1; }
+  .card { border: 0; border-top: 4px solid var(--line); padding: 40px 0; }
+  .card h3 { border-bottom: 0; padding-bottom: 0; }
+  .card.dark { background: none; color: var(--ink); border-top-color: var(--navy); }
+  .card.dark h3 { color: var(--navy); }
+  .card.dark ul.bul ul { color: var(--gray); }
+  th { background: none; color: var(--navy); border-bottom: 4px solid var(--navy); }
+  td { border-bottom-width: 1px; }
+  tr:nth-child(even) td { background: none; }
+  .kpi { background: none; border-top-width: 4px; padding: 40px 0; }
+  .kpi .v { font-weight: 300; }
+  .note { background: none; border-left-width: 6px; }
+  .end h1 { color: var(--navy); font-weight: 300; }
+  .end p { color: var(--sky); }
+  .end .stripe { height: 16px; background: linear-gradient(90deg, var(--navy) 0 70%, var(--sky) 70% 90%, var(--gray) 90%); }
 </style>
 </head>
 <body>
