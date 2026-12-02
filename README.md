@@ -159,6 +159,18 @@ python scripts/convert.py my-deck.html -o out
 
 This creates `out/my-deck.pdf` and `out/my-deck.pptx`, with one page per slide at 1920×1080. The script exits with an error if the slide count and the PDF page count differ, or if the pages are not 16:9.
 
+## Avoiding AI slop
+
+The skill tells the agent how to remove the patterns that make generated decks feel machine-written, with before/after examples. The full rules are in the "AI 티 없애기" section of [`SKILL.md`](SKILL.md):
+
+- **Titles state the conclusion, not the topic.** For example, "2 of 4 tasks done; 1 on hold for delayed equipment" instead of "Status".
+- **Empty buzzwords are deleted or replaced with facts.** Words like "innovative", "optimized", "synergy", and "maximize efficiency" become what, how much, and by when.
+- **No stacked noun phrases, no padding to three items, no repeated summaries, no "in conclusion" endings.**
+- **Every number has a source** in the slide description. Unsupported estimates and invented example figures are left out.
+- **No emoji, decorative icons, stock or AI-generated images, or extra colors.** Use one accent per slide.
+
+Before the final conversion, the agent runs a buzzword and emoji scan and a titles-only read-through in the browser console. Both snippets are in `SKILL.md`.
+
 ## Customizing themes
 
 `A_basic` is the source. B through E are generated from it.
