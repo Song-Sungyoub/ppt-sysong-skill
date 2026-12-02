@@ -102,20 +102,27 @@
   .desc { display: none; }
   @media screen {
     body:not(.all) { height: 100vh; overflow: hidden; }
-    body:not(.all) .slide { position: fixed; left: 50%; top: calc((100vh - 56px - var(--p, 0px)) / 2); margin: 0;
+    body:not(.all) .slide { position: fixed; left: 50%; top: calc((100vh - var(--p, 0px)) / 2); margin: 0;
       transform: translate(-50%, -50%) scale(var(--s, .5)); }
     body:not(.all) .slide:not(.on) { display: none; }
-    body.all { padding-bottom: 56px; }
+    body.all { padding-bottom: 80px; }
     body.all .slide { zoom: var(--z, 1); }
   }
-  .ui-panel { position: fixed; left: 0; right: 0; bottom: 56px; height: 200px; padding: 20px 32px; overflow: auto;
+  .ui-panel { position: fixed; left: 0; right: 0; bottom: 0; height: 200px; padding: 20px 32px 76px; overflow: auto;
     background: #fff; border-top: 4px solid var(--sky); font-size: 18px; line-height: 1.6; }
   .ui-panel[hidden] { display: none; }
-  .ui-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 12px;
-    background: var(--navy); color: #fff; font-size: 18px; }
-  .ui-bar button { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); padding: 6px 16px; cursor: pointer; }
-  .ui-bar button:hover, .ui-bar button[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); }
-  .ui-bar .num { min-width: 80px; text-align: center; }
+  /* 글래스모피즘 플로팅 버튼: 마우스가 2.5초 멈추면 숨김 */
+  .ui-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+    padding: 4px 8px; border-radius: 999px; font-size: 16px; color: var(--navy);
+    background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.6);
+    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 8px 32px rgba(0,30,70,.18); transition: opacity .3s; }
+  .ui-bar.idle { opacity: 0; pointer-events: none; }
+  .ui-bar.dark { color: #fff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+  .ui-bar.dark .num { color: #fff; }
+  .ui-bar button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 8px 14px; cursor: pointer; transition: color .15s; }
+  .ui-bar button:hover, .ui-bar button[aria-pressed="true"] { color: var(--sky); }
+  .ui-bar .num { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); }
   @media print { .ui-bar, .ui-panel { display: none !important; } }
 </style>
 </head>
@@ -246,19 +253,27 @@
   function fit() {
     const p = $('descBox').hidden ? 0 : 200;
     document.body.style.setProperty('--p', p + 'px');
-    document.body.style.setProperty('--s', Math.min(innerWidth / 1920, (innerHeight - 56 - p) / 1080));
+    document.body.style.setProperty('--s', Math.min(innerWidth / 1920, (innerHeight - p) / 1080));
     document.body.style.setProperty('--z', (document.documentElement.clientWidth - 80) / 1920);
+  }
+  // 버튼이 어두운 슬라이드(표지·간지·마무리) 위에 겹칠 때만 흰 글자로 바꾼다.
+  function tone() {
+    const bar = document.querySelector('.ui-bar'), s = slides[i];
+    const over = !document.body.classList.contains('all') && $('descBox').hidden
+      && s.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+    bar.classList.toggle('dark', over && s.matches('.cover, .divider, .end'));
   }
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('on', k === i));
     $('num').textContent = `${i + 1} / ${slides.length}`;
+    tone();
     $('descBox').innerHTML = slides[i].querySelector('.desc')?.innerHTML || '이 슬라이드에는 설명이 없습니다.';
     history.replaceState(null, '', '#' + (i + 1));
     if (document.body.classList.contains('all')) slides[i].scrollIntoView();
   }
   function toggle(btn, on) { btn.setAttribute('aria-pressed', on); }
-  function toggleDesc() { const box = $('descBox'); box.hidden = !box.hidden; toggle($('descBtn'), !box.hidden); fit(); }
+  function toggleDesc() { const box = $('descBox'); box.hidden = !box.hidden; toggle($('descBtn'), !box.hidden); fit(); tone(); }
   function toggleAll() { toggle($('allBtn'), document.body.classList.toggle('all')); show(i); }
   $('prev').onclick = () => show(i - 1);
   $('next').onclick = () => show(i + 1);
@@ -276,7 +291,15 @@
     else return;
     e.preventDefault();
   });
-  addEventListener('resize', fit);
+  addEventListener('resize', () => { fit(); tone(); });
+  let idleTimer;
+  function wake() {
+    document.querySelector('.ui-bar').classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => document.querySelector('.ui-bar').classList.add('idle'), 2500);
+  }
+  ['mousemove', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, wake));
+  wake();
   fit();
   show((parseInt(location.hash.slice(1)) || 1) - 1);
 </script>
