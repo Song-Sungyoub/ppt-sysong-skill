@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SYSONG_PPT_THEME</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -120,7 +121,7 @@
     box-shadow: 0 8px 32px rgba(0,30,70,.18); }
   .ui-panel[hidden] { display: none; }
   /* 글래스모피즘 플로팅 버튼: 마우스가 2.5초 멈추면 숨김 */
-  .ui-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  .ui-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 2px;
     padding: 4px 8px; border-radius: 999px; font-size: 16px; color: var(--navy);
     background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.6);
     -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
@@ -130,6 +131,14 @@
   .ui-bar.dark .num { color: #fff; }
   .ui-bar button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 8px 14px; cursor: pointer; transition: color .15s; }
   .ui-bar button:hover, .ui-bar button[aria-pressed="true"] { color: var(--sky); }
+  .ui-bar button, .ui-bar .num { white-space: nowrap; }
+  .ui-bar svg { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  /* 좁은 화면: 글자 대신 아이콘 (이름은 title로 표시) */
+  @media (max-width: 560px) {
+    .ui-bar button span { display: none; }
+    .ui-bar svg { display: block; }
+    .ui-bar button { padding: 8px 10px; }
+  }
   .ui-bar .num { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); }
   @media print { .ui-bar, .ui-panel { display: none !important; } }
 </style>
@@ -251,9 +260,9 @@
   <button id="prev" title="이전 (←)">◀</button>
   <span class="num" id="num"></span>
   <button id="next" title="다음 (→)">▶</button>
-  <button id="descBtn" aria-pressed="false" title="설명 (D)">설명</button>
-  <button id="allBtn" aria-pressed="false" title="전체 보기 (A)">전체 보기</button>
-  <button id="fsBtn" aria-pressed="false" title="전체화면 (F)">전체화면</button>
+  <button id="descBtn" aria-pressed="false" title="설명 (D)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>설명</span></button>
+  <button id="allBtn" aria-pressed="false" title="전체 보기 (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>전체 보기</span></button>
+  <button id="fsBtn" aria-pressed="false" title="전체화면 (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>전체화면</span></button>
 </div>
 <script>
   const slides = [...document.querySelectorAll('.slide')];
