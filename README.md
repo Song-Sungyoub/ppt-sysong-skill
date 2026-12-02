@@ -14,11 +14,11 @@ You (or the agent) edit slides in HTML, review them in the browser, and convert 
 
 ## Themes
 
-Four themes share the same three colors, the same eight slide layouts, and the same viewer. Only the visual style differs. Pick one per deck. If none is specified, the agent uses **A. Basic**.
+Five themes share the same three colors, the same eight slide layouts, and the same viewer. Only the visual style differs. Pick one per deck. If none is specified, the agent uses **A. Basic**.
 
 To compare them in the browser, open [`assets/compare.html`](assets/compare.html).
 
-Each preview shows the cover, a section divider, a two-column comparison, and a table.
+Each preview shows the cover, a section divider, a two-column comparison, and a table (for E, a later slide so the gauge is fuller).
 
 ### A. Basic (default)
 
@@ -51,6 +51,16 @@ The slide title sits in a navy panel on the left, with content on the right. The
 Near-black neutral background with sky-blue accents. Made for dark meeting rooms and large screens.
 
 ![Theme D: Dark](docs/images/theme-d-dark.png)
+
+### E. Gauge
+
+`assets/SYSONG_PPT_THEME_E_gauge.html`
+
+Theme A with a progress gauge. The decorative stripe above the footer becomes a gauge that fills with navy as the deck advances, and the page number reads `n / total`. Section dividers show a large gauge, and the closing slide shows it full. In the browser the gauge animates from the previous slide's level when you move forward. Good for multi-stage reports and progress updates, where the audience should always know how far along the talk is.
+
+The gauge sits at the bottom edge, just above the footer, because that area already holds a stripe in every theme. Turning it into a gauge adds meaning without taking space from the content or competing with the slide title.
+
+![Theme E: Gauge](docs/images/theme-e-gauge.png)
 
 ## Install
 
@@ -151,17 +161,17 @@ This creates `out/my-deck.pdf` and `out/my-deck.pptx`, with one page per slide a
 
 ## Customizing themes
 
-`A_basic` is the source. B, C, and D are generated from it.
+`A_basic` is the source. B through E are generated from it.
 
 1. To change shared structure, the viewer, or scripts, edit `assets/SYSONG_PPT_THEME_A_basic.html` only.
-2. To change how B, C, or D look, edit their CSS overrides in `scripts/build_themes.py`.
+2. To change how B through E look, edit their CSS overrides in `scripts/build_themes.py`.
 3. Regenerate the other themes:
 
 ```bash
 python scripts/build_themes.py
 ```
 
-Do not edit the B, C, and D files directly. Your changes would be overwritten the next time the script runs.
+Do not edit the B through E files directly. Your changes would be overwritten the next time the script runs.
 
 ## Notes
 
@@ -174,10 +184,10 @@ Do not edit the B, C, and D files directly. Your changes would be overwritten th
 ```
 SKILL.md                  Agent instructions
 assets/
-  SYSONG_PPT_THEME_*.html Four themes, each with eight sample slides
+  SYSONG_PPT_THEME_*.html Five themes, each with eight sample slides
   compare.html            Side-by-side theme comparison
 scripts/
   convert.py              HTML → PDF (headless Edge/Chrome) → PPTX
-  build_themes.py         Regenerates themes B–D from A
+  build_themes.py         Regenerates themes B–E from A
 docs/images/              README previews
 ```

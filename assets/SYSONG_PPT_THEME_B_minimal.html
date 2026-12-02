@@ -304,7 +304,12 @@
   const $ = id => document.getElementById(id);
   let i = 0;
   // 쪽번호 자동: 본문 슬라이드 바닥글에 실제 순서를 넣는다 (PDF 변환에도 반영)
-  slides.forEach((s, k) => s.querySelectorAll('.foot .no').forEach(el => el.textContent = k + 1));
+  // --progress·--prev: 이 장까지의 진행률과 직전 장의 진행률 (게이지 테마에서 사용)
+  slides.forEach((s, k) => {
+    s.style.setProperty('--progress', (k + 1) / slides.length);
+    s.style.setProperty('--prev', k / slides.length);
+    s.querySelectorAll('.foot .no').forEach(el => { el.textContent = k + 1; el.dataset.total = slides.length; });
+  });
   // 넘침 검사: 슬라이드나 본문 영역(.body)을 벗어난 내용이 있으면 표시하고 번호 목록을 돌려준다
   function checkOverflow() {
     const b = document.body, wasAll = b.classList.contains('all');

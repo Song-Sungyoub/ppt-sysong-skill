@@ -1,4 +1,4 @@
-"""A_basic 테마를 바탕으로 B·C·D 테마 HTML을 다시 만든다.
+"""A_basic 테마를 바탕으로 B~E 테마 HTML을 다시 만든다.
 
 사용법: python scripts/build_themes.py
 - A_basic이 원본이다. 공통 구조·뷰어·스크립트는 A만 고치고 이 스크립트를 실행한다.
@@ -90,6 +90,29 @@ VARIANTS = {
   .note { background: #161B22; }
   .foot .no { color: var(--sky); }
   .end p { color: var(--sky); }
+"""),
+"E_gauge": ("게이지", """
+  /* 테마 E: 게이지 — 바닥 장식 띠를 발표 진행 게이지로 바꾼다. 장이 넘어갈수록 남색이 차오른다.
+     본문은 바닥글 위 게이지, 간지는 큰 게이지와 진행률, 마무리는 가득 찬 게이지. */
+  .foot { height: 96px; }
+  .body { bottom: 96px; }
+  .foot::before { height: 12px; background: var(--line); }
+  .foot::after { content: ""; position: absolute; top: 0; left: 0; height: 12px; width: calc(var(--progress) * 100%);
+    background: linear-gradient(90deg, var(--navy) calc(100% - 40px), var(--sky) 0); }
+  .foot .no::after { content: " / " attr(data-total); color: var(--gray); font-weight: 400; }
+  .divider::before { content: ""; position: absolute; left: 200px; top: 840px; width: 1520px; height: 24px; background: rgba(255,255,255,.35); }
+  .divider::after { content: ""; position: absolute; left: 200px; top: 840px; height: 24px; width: calc(var(--progress) * 1520px);
+    background: var(--navy); }
+  .divider p { top: 690px; }
+  .end .stripe { height: 24px; background: var(--sky); }
+  @media screen {
+    .slide.on .foot::after { animation: gauge-foot .8s ease-out both; }
+    .slide.on.divider::after { animation: gauge-divider .8s ease-out both; }
+    .slide.on.end .stripe { animation: gauge-end .8s ease-out both; }
+  }
+  @keyframes gauge-foot { from { width: calc(var(--prev) * 100%); } to { width: calc(var(--progress) * 100%); } }
+  @keyframes gauge-divider { from { width: calc(var(--prev) * 1520px); } to { width: calc(var(--progress) * 1520px); } }
+  @keyframes gauge-end { from { width: calc(var(--prev) * 100%); } to { width: 100%; } }
 """),
 }
 

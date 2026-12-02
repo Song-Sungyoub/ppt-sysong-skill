@@ -1,6 +1,6 @@
 ---
 name: ppt-sysong-skill
-description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드(테마 4종 중 선택)로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
+description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드(테마 5종 중 선택)로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
 ---
 
 # ppt-sysong-skill
@@ -9,10 +9,10 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 
 ## 구성
 
-- `assets/SYSONG_PPT_THEME_*.html`: 테마 4종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
-- `assets/compare.html`: 4종의 표지·간지·표를 나란히 보는 비교 페이지.
+- `assets/SYSONG_PPT_THEME_*.html`: 테마 5종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
+- `assets/compare.html`: 5종의 표지·간지·표를 나란히 보는 비교 페이지.
 - `scripts/convert.py`: HTML → PDF(Edge/Chrome 헤드리스) → PPTX(페이지 이미지) 변환.
-- `scripts/build_themes.py`: A_basic을 바탕으로 B·C·D를 다시 만든다.
+- `scripts/build_themes.py`: A_basic을 바탕으로 B~E를 다시 만든다.
 
 ## 테마
 
@@ -22,10 +22,11 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 | `SYSONG_PPT_THEME_B_minimal.html` | B. 미니멀 화이트 | 흰 바탕, 큰 글자, 얇은 선, 색은 포인트로만 | 글·표가 많은 보고, 인쇄 |
 | `SYSONG_PPT_THEME_C_sidepanel.html` | C. 좌측 패널 | 왼쪽 남색 제목 패널, 3색 면 분할 표지 | 회사 색이 드러나는 발표 |
 | `SYSONG_PPT_THEME_D_dark.html` | D. 다크 | 어두운 무채색 바탕, 하늘색 강조 | 어두운 회의실, 대형 화면 |
+| `SYSONG_PPT_THEME_E_gauge.html` | E. 게이지 | A 디자인에 진행 게이지. 바닥글 위 게이지가 장마다 차오르고(쪽번호 `n / 전체`), 간지는 큰 게이지, 마무리는 가득 참. 화면에서는 넘길 때 차오르는 애니메이션 | 단계가 많은 보고, 진행 상황 공유 |
 
 사용자가 테마를 지정하지 않으면 A를 쓴다. 어떤 테마가 있는지 물으면 위 표와 `assets/compare.html`을 안내한다.
 
-테마 자체를 고칠 때는 공통 구조·뷰어·스크립트는 A_basic만 수정하고 `python scripts/build_themes.py`를 실행해 B·C·D를 다시 만든다. B·C·D의 디자인 차이는 `build_themes.py`의 CSS 덮어쓰기에서 고친다. B·C·D 파일을 직접 고치지 않는다.
+테마 자체를 고칠 때는 공통 구조·뷰어·스크립트는 A_basic만 수정하고 `python scripts/build_themes.py`를 실행해 B~E를 다시 만든다. B~E의 디자인 차이는 `build_themes.py`의 CSS 덮어쓰기에서 고친다. B~E 파일을 직접 고치지 않는다.
 
 ## 작업 순서
 
