@@ -1,40 +1,183 @@
 # ppt-sysong-skill
 
-16:9 비율 HTML 슬라이드로 사내 발표 자료를 만들고, 최종본을 PPTX와 PDF로 변환하는 에이전트 스킬입니다. Claude Code, Codex 등 `SKILL.md` 호환 에이전트에서 사용할 수 있습니다.
+An agent skill for building internal presentations as **16:9 HTML slides** and exporting the final version to **PPTX and PDF**. Works with Claude Code, Codex, and other `SKILL.md`-compatible agents.
 
-포인트 컬러: `#004A8F` (P104-16C), `#00A1E4` (P112-7C), `#807F83` (P179-10C)
+You (or the agent) edit slides in HTML, review them in the browser, and convert only when the deck is final.
 
-## 테마
+**Brand colors**
 
-같은 3색과 같은 레이아웃 8종에 디자인만 다른 테마 4종이 있습니다. `assets/compare.html`에서 나란히 비교할 수 있습니다.
+| Variable | Hex | RGB | Pantone |
+| --- | --- | --- | --- |
+| `--navy` | `#004A8F` | 0/74/143 | P104-16C |
+| `--sky` | `#00A1E4` | 0/161/228 | P112-7C |
+| `--gray` | `#807F83` | 128/127/131 | P179-10C |
 
-| 테마 | 특징 |
-| --- | --- |
-| A. 기본 (`A_basic`) | 남색 표지, 하늘색 간지, 상단 제목 막대. 기본값 |
-| B. 미니멀 화이트 (`B_minimal`) | 흰 바탕, 큰 글자, 얇은 선 |
-| C. 좌측 패널 (`C_sidepanel`) | 왼쪽 남색 제목 패널, 3색 면 분할 표지 |
-| D. 다크 (`D_dark`) | 어두운 바탕, 하늘색 강조 |
+## Themes
 
-## 설치
+Four themes share the same three colors, the same eight slide layouts, and the same viewer. Only the visual style differs. Pick one per deck. If none is specified, the agent uses **A. Basic**.
 
-이 폴더를 다음 위치에 복사합니다.
+To compare them in the browser, open [`assets/compare.html`](assets/compare.html).
+
+Each preview shows the cover, a section divider, a two-column comparison, and a table.
+
+### A. Basic (default)
+
+`assets/SYSONG_PPT_THEME_A_basic.html`
+
+Navy cover, sky-blue section dividers, and a title bar across the top of each content slide. A safe choice for regular status reports.
+
+![Theme A: Basic](docs/images/theme-a-basic.png)
+
+### B. Minimal White
+
+`assets/SYSONG_PPT_THEME_B_minimal.html`
+
+White background, large type, light numerals, and thin rules. Color is used only for accents. Suits text- and table-heavy reports, and prints cleanly.
+
+![Theme B: Minimal White](docs/images/theme-b-minimal.png)
+
+### C. Side Panel
+
+`assets/SYSONG_PPT_THEME_C_sidepanel.html`
+
+The slide title sits in a navy panel on the left, with content on the right. The cover is split into blocks of all three brand colors. Use it when you want the brand to stand out.
+
+![Theme C: Side Panel](docs/images/theme-c-sidepanel.png)
+
+### D. Dark
+
+`assets/SYSONG_PPT_THEME_D_dark.html`
+
+Near-black neutral background with sky-blue accents. Made for dark meeting rooms and large screens.
+
+![Theme D: Dark](docs/images/theme-d-dark.png)
+
+## Install
+
+Copy this repository folder to your agent's skills directory:
 
 - Claude Code: `~/.claude/skills/ppt-sysong-skill/`
-- Codex 등: `~/.codex/skills/ppt-sysong-skill/` 또는 `.agents/skills/ppt-sysong-skill/`
+- Codex and others: `~/.codex/skills/ppt-sysong-skill/` or `.agents/skills/ppt-sysong-skill/`
 
-변환에는 Edge 또는 Chrome과 Python 패키지가 필요합니다.
-
+```bash
+git clone https://github.com/Song-Sungyoub/ppt-sysong-skill.git ~/.claude/skills/ppt-sysong-skill
 ```
+
+Conversion requires Microsoft Edge or Google Chrome, Python 3, and two packages:
+
+```bash
 pip install pymupdf python-pptx
 ```
 
-## 사용
+## Usage
 
-1. 원하는 테마(`assets/SYSONG_PPT_THEME_*.html`)를 복사해 HTML에서 편집합니다. 브라우저에서 ←/→로 넘겨 보고, 설명 버튼(D)으로 슬라이드별 설명(`<aside class="desc">`)을 볼 수 있습니다. 전체화면(F), 전체 보기(A)와 클릭 이동, 넘침 표시, 쪽번호 자동 입력을 지원합니다.
-2. 최종 변환:
+With the skill installed, you can simply ask the agent, for example: "Make a 6-slide project status deck with the minimal theme", then "Do the final conversion." The steps below are what the agent does, and you can also do them by hand.
+
+### 1. Start from a theme
+
+Copy a theme file into your working folder and rename it:
+
+```bash
+cp assets/SYSONG_PPT_THEME_B_minimal.html my-deck.html
+```
+
+Do not edit the theme files in `assets/` themselves.
+
+### 2. Edit the slides
+
+Each slide is a `<section class="slide">`. Duplicate, delete, and reorder the sample slides, then fill in the content. Leave `<style>`, the control bar, and `<script>` unchanged.
+
+```html
+<section class="slide">
+  <aside class="desc">Speaker note: purpose of this slide, talking points, sources.</aside>
+  <div class="head"><h2>Slide title</h2><span class="sec">01 Background</span></div>
+  <div class="body">
+    <ul class="bul">
+      <li>Key message with an <span class="accent">accent</span>
+        <ul><li>Supporting detail</li></ul>
+      </li>
+    </ul>
+  </div>
+  <div class="foot">Company · Internal briefing<span class="no"></span></div>
+</section>
+```
+
+- The optional `<aside class="desc">` is the slide's description. It shows in the browser only when you press **설명** (Description), never appears in the PDF, and becomes the **speaker notes** in the PPTX.
+- Leave the page number `<span class="no"></span>` empty. It is filled in automatically in slide order.
+
+Available layouts:
+
+| Class / structure | Use |
+| --- | --- |
+| `slide cover` | Cover: `.tag`, `h1`, `.sub`, `.meta` |
+| `slide` + `.toc` | Table of contents: `<div><span>01</span>Item</div>` |
+| `slide divider` | Section divider: `.num`, `h2`, `p` |
+| `slide` + `ul.bul` | Bullets. A nested `ul` is supporting detail and `.accent` highlights text |
+| `slide` + `.cols` > `.card` (`.dark`) | Two-column comparison |
+| `slide` + `table` | Table. Status badges: `.badge.b-done`, `.b-prog`, `.b-hold` |
+| `slide` + `.kpis` > `.kpi` + `.note` | Three key figures and a one-line conclusion |
+| `slide end` | Closing slide |
+
+### 3. Review in the browser
+
+Open the HTML file in Edge or Chrome. Slides are shown one at a time, scaled to the window at 16:9. The control bar labels are in Korean; English equivalents are in parentheses below.
+
+| Control | Action |
+| --- | --- |
+| ◀ ▶, ← / →, Space, PageUp / PageDown | Previous / next slide |
+| Home / End | First / last slide |
+| **설명** (Description), D | Show or hide the current slide's description |
+| **전체 보기** (Overview), A | All slides in one scrolling list. Click a slide to jump to it |
+| **전체화면** (Fullscreen), F | Toggle browser fullscreen |
+| `#4` at the end of the URL | Open slide 4 directly |
+
+The control bar is a floating glass bar that hides after 2.5 seconds without mouse movement. It switches to icons in windows 560px wide or narrower. Shortcuts also work while a Korean input method is active.
+
+**Check for overflow** before converting. Run this in the browser console:
+
+```js
+checkOverflow()   // [] means every slide fits; otherwise it lists the overflowing slide numbers
+```
+
+In Overview, overflowing slides get a red outline and an overflow label.
+
+### 4. Convert the final version
+
+```bash
+python scripts/convert.py my-deck.html -o out
+```
+
+This creates `out/my-deck.pdf` and `out/my-deck.pptx`, with one page per slide at 1920×1080. The script exits with an error if the slide count and the PDF page count differ, or if the pages are not 16:9.
+
+## Customizing themes
+
+`A_basic` is the source. B, C, and D are generated from it.
+
+1. To change shared structure, the viewer, or scripts, edit `assets/SYSONG_PPT_THEME_A_basic.html` only.
+2. To change how B, C, or D look, edit their CSS overrides in `scripts/build_themes.py`.
+3. Regenerate the other themes:
+
+```bash
+python scripts/build_themes.py
+```
+
+Do not edit the B, C, and D files directly. Your changes would be overwritten the next time the script runs.
+
+## Notes
+
+- **The PPTX holds one full-slide image per slide**, so its text cannot be edited in PowerPoint. Make changes in the HTML and convert again. Descriptions are carried over as editable speaker notes.
+- The Pretendard web font is loaded from a CDN. Without internet access, the browser and the exported files fall back to Malgun Gothic.
+- Design rules for the agent (one message per slide, minimum font sizes, no unconfirmed figures, and so on) are in [`SKILL.md`](SKILL.md).
+
+## Repository layout
 
 ```
-python scripts/convert.py 발표명.html -o out
+SKILL.md                  Agent instructions
+assets/
+  SYSONG_PPT_THEME_*.html Four themes, each with eight sample slides
+  compare.html            Side-by-side theme comparison
+scripts/
+  convert.py              HTML → PDF (headless Edge/Chrome) → PPTX
+  build_themes.py         Regenerates themes B–D from A
+docs/images/              README previews
 ```
-
-`out/발표명.pdf`와 `out/발표명.pptx`가 생성됩니다. PPTX는 슬라이드별 이미지로 만들어지므로 수정은 HTML에서 합니다. 설명은 PPTX 발표자 노트로 들어갑니다.
