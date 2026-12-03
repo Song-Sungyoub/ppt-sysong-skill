@@ -68,8 +68,8 @@ The gauge sits at the bottom edge, just above the footer, because that area alre
 
 A plain 16:9 PowerPoint template for decks made directly in PowerPoint, without the HTML step. It has no decoration: only the theme colors, fonts, and text styles are set, on PowerPoint's standard layouts.
 
-- **Titles:** navy (`#004A8F`), bold
-- **Bullets:** level 1 uses a sky-blue (`#00A1E4`) ■; level 2 and below use a gray (`#807F83`) – with gray text
+- **Text:** titles and body text are black; titles are bold. Color appears only on bullets and accent text
+- **Bullets:** level 1 uses a sky-blue (`#00A1E4`) ■; level 2 and below use a gray (`#807F83`) –
 - **Accent text:** pick the sky-blue theme color (Accent 2) from the font color menu
 - **Theme colors:** Accent 1–3 are navy, sky blue, and gray; Accent 4–6 are their 50% tints for charts. The default table style uses a navy header
 - **Fonts:** Pretendard for headings and body text
