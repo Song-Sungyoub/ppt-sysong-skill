@@ -1,6 +1,6 @@
 # ppt-sysong-skill
 
-An agent skill for building internal presentations as **16:9 HTML slides** and exporting the final version to **PPTX and PDF**. Works with Claude Code, Codex, and other `SKILL.md`-compatible agents.
+An agent skill for building internal presentations as **16:9 HTML slides** and exporting the final version to an **editable PPTX**, then to **PDF**. Works with Claude Code, Codex, and other `SKILL.md`-compatible agents.
 
 You (or the agent) edit slides in HTML, review them in the browser, and convert only when the deck is final.
 
@@ -73,7 +73,7 @@ Copy this repository folder to your agent's skills directory:
 git clone https://github.com/Song-Sungyoub/ppt-sysong-skill.git ~/.claude/skills/ppt-sysong-skill
 ```
 
-Conversion requires Microsoft Edge or Google Chrome, Python 3, and two packages:
+Conversion requires Microsoft Edge or Google Chrome, Microsoft PowerPoint (or LibreOffice), Python 3, and two packages:
 
 ```bash
 pip install pymupdf python-pptx
@@ -157,7 +157,17 @@ In Overview, overflowing slides get a red outline and an overflow label.
 python scripts/convert.py my-deck.html -o out
 ```
 
-This creates `out/my-deck.pdf` and `out/my-deck.pptx`, with one page per slide at 1920×1080. The script exits with an error if the slide count and the PDF page count differ, or if the pages are not 16:9.
+This builds `out/my-deck.pptx` first, then saves it as `out/my-deck.pdf` through PowerPoint (or LibreOffice if PowerPoint is not installed). Each slide is 16:9. The script exits with an error if the slide count and the PDF page count differ, or if the pages are not 16:9.
+
+The PPTX text is editable. Each slide is a background picture holding the decoration (color blocks, stripes, gauges, table rules, badges), with native PowerPoint text boxes on top at the same position, size, color, and weight as in the HTML.
+
+If you fix text in PowerPoint, make the PDF from the edited PPTX:
+
+```bash
+python scripts/convert.py out/my-deck.pptx
+```
+
+Do not convert the HTML again after editing in PowerPoint, or your PowerPoint edits will be overwritten.
 
 ## Avoiding AI slop
 
@@ -187,8 +197,10 @@ Do not edit the B through E files directly. Your changes would be overwritten th
 
 ## Notes
 
-- **The PPTX holds one full-slide image per slide**, so its text cannot be edited in PowerPoint. Make changes in the HTML and convert again. Descriptions are carried over as editable speaker notes.
-- The Pretendard web font is loaded from a CDN. Without internet access, the browser and the exported files fall back to Malgun Gothic.
+- **In the PPTX, only text is editable.** Decoration is part of the background picture and cannot be moved or resized. To add slides, change layouts, or add table rows, edit the HTML and convert again. Descriptions are carried over as speaker notes.
+- PowerPoint lays out text slightly differently from the browser, so line breaks and positions can shift a little. If you lengthen text a lot, check that it still fits its box in the PDF.
+- The Pretendard web font is loaded from a CDN. Without internet access, the browser falls back to Malgun Gothic.
+- The PPTX text uses Pretendard. On a PC without Pretendard installed, PowerPoint substitutes another font, and weights collapse to regular and bold. Install [Pretendard](https://github.com/orioncactus/pretendard) on the PCs that open the PPTX or make the PDF.
 - Design rules for the agent (one message per slide, minimum font sizes, no unconfirmed figures, and so on) are in [`SKILL.md`](SKILL.md).
 
 ## Repository layout
@@ -199,7 +211,7 @@ assets/
   SYSONG_PPT_THEME_*.html Five themes, each with eight sample slides
   compare.html            Side-by-side theme comparison
 scripts/
-  convert.py              HTML → PDF (headless Edge/Chrome) → PPTX
+  convert.py              HTML → editable PPTX → PDF (PowerPoint)
   build_themes.py         Regenerates themes B–E from A
 docs/images/              README previews
 ```

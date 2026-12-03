@@ -5,13 +5,13 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 
 # ppt-sysong-skill
 
-편집은 HTML에서 하고, 사용자가 **최종 변환**을 요청할 때만 PPTX와 PDF를 만든다.
+편집은 HTML에서 하고, 사용자가 **최종 변환**을 요청할 때만 PPTX를 만들고 그 PPTX로 PDF를 만든다. PPTX의 글자는 PowerPoint에서도 고칠 수 있다.
 
 ## 구성
 
 - `assets/SYSONG_PPT_THEME_*.html`: 테마 5종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
 - `assets/compare.html`: 5종의 표지·간지·표를 나란히 보는 비교 페이지.
-- `scripts/convert.py`: HTML → PDF(Edge/Chrome 헤드리스) → PPTX(페이지 이미지) 변환.
+- `scripts/convert.py`: HTML → PPTX(장식 배경 그림 + 편집 가능한 텍스트 상자) → PDF(PowerPoint) 변환. PPTX만 넣으면 PDF만 만든다.
 - `scripts/build_themes.py`: A_basic을 바탕으로 B~E를 다시 만든다.
 
 ## 테마
@@ -41,7 +41,11 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
    ```
    python scripts/convert.py 발표명.html [-o 출력폴더]
    ```
-   출력: `발표명.pdf`, `발표명.pptx`. 슬라이드 수와 PDF 페이지 수가 다르거나 비율이 16:9가 아니면 오류로 끝난다. 결과 PDF의 몇 페이지를 이미지로 확인한 뒤 보고한다.
+   순서: HTML → **PPTX**(글자 편집 가능) → PPTX를 PowerPoint로 저장한 **PDF**. 출력: `발표명.pptx`, `발표명.pdf`. 슬라이드 수와 PDF 페이지 수가 다르거나 비율이 16:9가 아니면 오류로 끝난다. 결과 PDF의 몇 페이지를 이미지로 확인한 뒤 보고한다.
+6. 사용자가 PowerPoint에서 PPTX를 고친 뒤 PDF를 다시 요청하면 PPTX에서 PDF만 만든다. HTML을 다시 변환하면 PPT에서 고친 내용이 덮어써지므로, 이때는 HTML 변환을 하지 않는다. 고친 내용을 HTML에도 반영할지는 사용자에게 묻는다.
+   ```
+   python scripts/convert.py 발표명.pptx
+   ```
 
 ## 화면 보기
 
@@ -173,7 +177,9 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 
 ## 변환 참고
 
-- 필요 도구: Edge 또는 Chrome, Python 3, `pymupdf`, `python-pptx`(`pip install pymupdf python-pptx`).
-- PPTX는 슬라이드마다 16:9 이미지(1920x1080 해상도) 한 장으로 들어간다. PPT에서 글자를 고칠 수 없으므로 수정은 HTML에서 하고 다시 변환한다.
+- 필요 도구: Edge 또는 Chrome, PowerPoint(없으면 LibreOffice), Python 3, `pymupdf`, `python-pptx`(`pip install pymupdf python-pptx`).
+- PPTX 슬라이드는 배경 그림 한 장(색 면, 띠, 게이지, 표 선, 배지 등 장식)과 그 위의 텍스트 상자로 이루어진다. 글자는 PowerPoint에서 바로 고칠 수 있다. 장식은 그림이라 옮기거나 늘릴 수 없으므로, 장 추가·배치 변경·표 행 추가는 HTML에서 하고 다시 변환한다.
+- PowerPoint의 글자는 HTML과 글꼴 처리 방식이 달라 줄바꿈과 위치가 조금 다를 수 있다. 글자를 크게 늘리면 장식 칸을 넘칠 수 있으니 변환 후 PDF를 확인한다.
+- PPTX의 글꼴은 Pretendard로 지정된다. PPTX를 열거나 PDF로 만드는 PC에 Pretendard가 설치돼 있지 않으면 PowerPoint가 다른 글꼴로 대신 표시하고, 굵기는 보통·굵게 두 단계로만 나온다.
 - `.desc` 설명은 PPTX 발표자 노트로 들어간다. 도구 막대와 설명 패널은 PDF·PPTX에 나오지 않는다.
 - 웹 글꼴은 변환할 때 인터넷이 필요하다. 인터넷이 없으면 맑은 고딕으로 출력된다.
