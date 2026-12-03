@@ -11,7 +11,7 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 
 - `assets/SYSONG_PPT_THEME_*.html`: 테마 5종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
 - `assets/compare.html`: 5종의 표지·간지·표를 나란히 보는 비교 페이지.
-- `scripts/convert.py`: HTML → PPTX(장식 배경 그림 + 편집 가능한 텍스트 상자) → PDF(PowerPoint) 변환. PPTX만 넣으면 PDF만 만든다.
+- `scripts/convert.py`: HTML → PPTX(제목 개체, 글머리 목록, 표, 도형, 텍스트 상자 + 장식 배경) → PDF(PowerPoint) 변환. PPTX만 넣으면 PDF만 만든다.
 - `scripts/build_themes.py`: A_basic을 바탕으로 B~E를 다시 만든다.
 
 ## 테마
@@ -178,7 +178,19 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 ## 변환 참고
 
 - 필요 도구: Edge 또는 Chrome, PowerPoint(없으면 LibreOffice), Python 3, `pymupdf`, `python-pptx`(`pip install pymupdf python-pptx`).
-- PPTX 슬라이드는 배경 그림 한 장(색 면, 띠, 게이지, 표 선, 배지 등 장식)과 그 위의 텍스트 상자로 이루어진다. 글자는 PowerPoint에서 바로 고칠 수 있다. 장식은 그림이라 옮기거나 늘릴 수 없으므로, 장 추가·배치 변경·표 행 추가는 HTML에서 하고 다시 변환한다.
+- PPTX는 PowerPoint 기본 구조로 만든다.
+
+  | HTML | PPTX |
+  | --- | --- |
+  | `h1`/`h2`(장마다 첫 제목) | 슬라이드 제목 개체 (개요 보기·PDF 책갈피·접근성 검사에 쓰임) |
+  | `ul.bul` | 목록 하나 = 텍스트 상자 하나. Enter로 항목 추가, Tab/Shift+Tab으로 수준 변경, 줄이 넘치면 아래 항목이 밀림 |
+  | `table` | PowerPoint 표. 행 추가·열 폭 변경 가능 |
+  | `.card`, `.kpi`, `.note`, `.badge`처럼 단색 채우기·테두리가 있는 상자 | 사각형 도형. 결론 상자와 배지는 글자가 도형 안에 있어 함께 움직이고, 배지 색은 도형 채우기로 바꾼다 |
+  | 그 밖의 글자 | 텍스트 상자 (줄바꿈 켜짐, 옆 요소 앞까지의 폭) |
+  | 띠, 게이지, 제목 막대, 그라데이션 등 가상 요소·그라데이션 장식 | 슬라이드 배경 그림 (선택·이동되지 않음) |
+
+- 장 추가나 배치 변경처럼 큰 수정은 HTML에서 하고 다시 변환하는 편이 낫다. 배경 그림에 든 장식은 PowerPoint에서 옮기거나 바꿀 수 없다.
+- 새 HTML 구조를 만들 때 PowerPoint에서 고칠 상자는 단색 배경·테두리로 만들고, 둥근 모서리·그라데이션·`::before`/`::after` 장식을 넣지 않는다. 그런 상자는 배경 그림으로 들어간다. 표의 `colspan`/`rowspan`은 변환하지 않는다.
 - PowerPoint의 글자는 HTML과 글꼴 처리 방식이 달라 줄바꿈과 위치가 조금 다를 수 있다. 글자를 크게 늘리면 장식 칸을 넘칠 수 있으니 변환 후 PDF를 확인한다.
 - PPTX의 글꼴은 Pretendard로 지정된다. PPTX를 열거나 PDF로 만드는 PC에 Pretendard가 설치돼 있지 않으면 PowerPoint가 다른 글꼴로 대신 표시하고, 굵기는 보통·굵게 두 단계로만 나온다.
 - `.desc` 설명은 PPTX 발표자 노트로 들어간다. 도구 막대와 설명 패널은 PDF·PPTX에 나오지 않는다.

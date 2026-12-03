@@ -159,7 +159,16 @@ python scripts/convert.py my-deck.html -o out
 
 This builds `out/my-deck.pptx` first, then saves it as `out/my-deck.pdf` through PowerPoint (or LibreOffice if PowerPoint is not installed). Each slide is 16:9. The script exits with an error if the slide count and the PDF page count differ, or if the pages are not 16:9.
 
-The PPTX text is editable. Each slide is a background picture holding the decoration (color blocks, stripes, gauges, table rules, badges), with native PowerPoint text boxes on top at the same position, size, color, and weight as in the HTML.
+The PPTX uses native PowerPoint structure, placed at the same position, size, color, and weight as the HTML:
+
+| HTML | PPTX |
+| --- | --- |
+| First `h1`/`h2` on each slide | Slide title placeholder (used by Outline view, PDF bookmarks, and the accessibility checker) |
+| `ul.bul` | One text box per list with PowerPoint bullets. Enter adds an item, Tab/Shift+Tab changes the level, and long items push the rest down |
+| `table` | PowerPoint table. You can add rows and resize columns |
+| Solid-color boxes such as `.card`, `.kpi`, `.note`, `.badge` | Rectangle shapes. Notes and badges hold their text, so it moves with the shape. Change a badge's color with the shape fill |
+| Other text | Text boxes with word wrap, as wide as the space up to the next element |
+| Stripes, gauges, title bars, and gradients (pseudo-element or gradient decoration) | Slide background picture, which cannot be selected or moved |
 
 If you fix text in PowerPoint, make the PDF from the edited PPTX:
 
@@ -197,7 +206,8 @@ Do not edit the B through E files directly. Your changes would be overwritten th
 
 ## Notes
 
-- **In the PPTX, only text is editable.** Decoration is part of the background picture and cannot be moved or resized. To add slides, change layouts, or add table rows, edit the HTML and convert again. Descriptions are carried over as speaker notes.
+- **Decoration in the PPTX background cannot be edited.** For larger changes, such as adding slides or changing layouts, edit the HTML and convert again. Descriptions are carried over as speaker notes.
+- Boxes with rounded corners, gradients, or `::before`/`::after` decoration go into the background picture, so keep boxes you want to edit in PowerPoint to solid colors and borders. Table `colspan`/`rowspan` is not converted.
 - PowerPoint lays out text slightly differently from the browser, so line breaks and positions can shift a little. If you lengthen text a lot, check that it still fits its box in the PDF.
 - The Pretendard web font is loaded from a CDN. Without internet access, the browser falls back to Malgun Gothic.
 - The PPTX text uses Pretendard. On a PC without Pretendard installed, PowerPoint substitutes another font, and weights collapse to regular and bold. Install [Pretendard](https://github.com/orioncactus/pretendard) on the PCs that open the PPTX or make the PDF.
