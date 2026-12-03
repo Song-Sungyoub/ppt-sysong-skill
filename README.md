@@ -62,6 +62,22 @@ The gauge sits at the bottom edge, just above the footer, because that area alre
 
 ![Theme E: Gauge](docs/images/theme-e-gauge.png)
 
+## PowerPoint template
+
+`assets/SYSONG_PPT_BASIC.potx`
+
+A plain 16:9 PowerPoint template for decks made directly in PowerPoint, without the HTML step. It has no decoration: only the theme colors, fonts, and text styles are set, on PowerPoint's standard layouts.
+
+- **Titles:** navy (`#004A8F`), bold
+- **Bullets:** level 1 uses a sky-blue (`#00A1E4`) ■; level 2 and below use a gray (`#807F83`) – with gray text
+- **Accent text:** pick the sky-blue theme color (Accent 2) from the font color menu
+- **Theme colors:** Accent 1–3 are navy, sky blue, and gray; Accent 4–6 are their 50% tints for charts. The default table style uses a navy header
+- **Fonts:** Pretendard for headings and body text
+
+Double-click the `.potx` to start a new deck, or apply it to an existing deck with **Design → Themes → Browse for Themes**.
+
+![PowerPoint template](docs/images/basic-template.png)
+
 ## Install
 
 Copy this repository folder to your agent's skills directory:
@@ -221,6 +237,7 @@ SKILL.md                  Agent instructions
 assets/
   SYSONG_PPT_THEME_*.html Five themes, each with eight sample slides
   compare.html            Side-by-side theme comparison
+  SYSONG_PPT_BASIC.potx   Plain PowerPoint template (colors and fonts only)
 scripts/
   convert.py              HTML → editable PPTX → PDF (PowerPoint)
   build_themes.py         Regenerates themes B–E from A

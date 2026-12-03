@@ -13,6 +13,7 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 - `assets/compare.html`: 5종의 표지·간지·표를 나란히 보는 비교 페이지.
 - `scripts/convert.py`: HTML → PPTX(제목 개체, 글머리 목록, 표, 도형, 텍스트 상자 + 장식 배경) → PDF(PowerPoint) 변환. PPTX만 넣으면 PDF만 만든다.
 - `scripts/build_themes.py`: A_basic을 바탕으로 B~E를 다시 만든다.
+- `assets/SYSONG_PPT_BASIC.potx`: 장식 없는 PowerPoint 기본 서식. 사용자가 HTML 없이 PowerPoint에서 직접 만들 서식을 원할 때 안내한다. 제목 남색 굵게, 1수준 글머리 하늘색 ■, 2수준 이하 회색 –·회색 글자, 강조 글자는 테마 색 강조 2(하늘색), 강조 1~3 = 남색·하늘색·회색, 4~6 = 50% 밝은 색(차트용), 글꼴 Pretendard.
 
 ## 테마
 
