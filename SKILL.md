@@ -1,6 +1,6 @@
 ---
 name: ppt-sysong-skill
-description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드(테마 5종 중 선택)로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
+description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드(테마 6종 중 선택)로 작성·편집하고, 최종 변환 요청 시 PPTX와 PDF로 변환한다. 사내 발표, 발표 자료, 슬라이드, PPT, 보고 장표 작성 요청이나 "SYSONG 테마", "최종 변환" 요청에 사용한다.
 ---
 
 # ppt-sysong-skill
@@ -9,11 +9,12 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 
 ## 구성
 
-- `assets/SYSONG_PPT_THEME_*.html`: 테마 5종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
-- `assets/compare.html`: 5종의 표지·간지·표를 나란히 보는 비교 페이지.
+- `assets/SYSONG_PPT_THEME_*.html`: 테마 6종. 모두 같은 레이아웃 8종 견본과 보기 기능을 갖고 디자인만 다르다.
+- `assets/compare.html`: 6종의 표지·간지·표를 나란히 보는 비교 페이지.
 - `scripts/convert.py`: HTML → PPTX(제목 개체, 글머리 목록, 표, 도형, 텍스트 상자 + 장식 배경) → PDF(PowerPoint) 변환. PPTX만 넣으면 PDF만 만든다.
-- `scripts/build_themes.py`: A_basic을 바탕으로 B~E를 다시 만든다.
-- `assets/SYSONG_PPT_BASIC.potx`: 장식 없는 PowerPoint 기본 서식. 사용자가 HTML 없이 PowerPoint에서 직접 만들 서식을 원할 때 안내한다. 제목·본문 글자는 검정(제목 굵게)이고 색은 글머리와 강조 글자에만 쓴다. 1수준 글머리 하늘색 ■, 2수준 이하 회색 –, 강조 글자는 테마 색 강조 2(하늘색), 강조 1~3 = 남색·하늘색·회색, 4~6 = 50% 밝은 색(차트용), 글꼴 Pretendard.
+- `scripts/build_themes.py`: A_basic을 바탕으로 B~F를 다시 만든다.
+- `assets/SYSONG_PPT_BASIC.potx`: 장식 없는 PowerPoint 서식 파일. F 테마 HTML에서 만든다(아래 "PowerPoint 서식 파일"). 사용자가 HTML 없이 PowerPoint에서 직접 만들 서식을 원할 때 안내한다.
+- `scripts/base_16x9.pptx`: PPTX를 만들 때 바탕으로 쓰는 빈 16:9 파일(PowerPoint 기본 레이아웃 11종).
 
 ## 테마
 
@@ -24,10 +25,11 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 | `SYSONG_PPT_THEME_C_sidepanel.html` | C. 좌측 패널 | 왼쪽 남색 제목 패널, 3색 면 분할 표지 | 회사 색이 드러나는 발표 |
 | `SYSONG_PPT_THEME_D_dark.html` | D. 다크 | 어두운 무채색 바탕, 하늘색 강조 | 어두운 회의실, 대형 화면 |
 | `SYSONG_PPT_THEME_E_gauge.html` | E. 게이지 | A 디자인에 진행 게이지. 바닥글 위 게이지가 장마다 차오르고(쪽번호 `n / 전체`), 간지는 큰 게이지, 마무리는 가득 참. 화면에서는 넘길 때 차오르는 애니메이션 | 단계가 많은 보고, 진행 상황 공유 |
+| `SYSONG_PPT_THEME_F_plain.html` | F. 기본 서식 | 장식 없음. 제목·본문 검정, 색은 글머리(하늘색 ■·회색 –)·강조 글자·간지 번호·표 머리에만. PowerPoint 서식 파일의 원본 | 꾸밈 없는 문서형 보고, PowerPoint 서식 수정 |
 
 사용자가 테마를 지정하지 않으면 A를 쓴다. 어떤 테마가 있는지 물으면 위 표와 `assets/compare.html`을 안내한다.
 
-테마 자체를 고칠 때는 공통 구조·뷰어·스크립트는 A_basic만 수정하고 `python scripts/build_themes.py`를 실행해 B~E를 다시 만든다. B~E의 디자인 차이는 `build_themes.py`의 CSS 덮어쓰기에서 고친다. B~E 파일을 직접 고치지 않는다.
+테마 자체를 고칠 때는 공통 구조·뷰어·스크립트는 A_basic만 수정하고 `python scripts/build_themes.py`를 실행해 B~F를 다시 만든다. B~F의 디자인 차이는 `build_themes.py`의 CSS 덮어쓰기에서 고친다. B~F 파일을 직접 고치지 않는다.
 
 ## 작업 순서
 
@@ -46,6 +48,10 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 6. 사용자가 PowerPoint에서 PPTX를 고친 뒤 PDF를 다시 요청하면 PPTX에서 PDF만 만든다. HTML을 다시 변환하면 PPT에서 고친 내용이 덮어써지므로, 이때는 HTML 변환을 하지 않는다. 고친 내용을 HTML에도 반영할지는 사용자에게 묻는다.
    ```
    python scripts/convert.py 발표명.pptx
+   ```
+7. **PowerPoint 서식 파일**: 사용자가 PowerPoint 서식(.potx)을 고치라고 하면 `assets/SYSONG_PPT_THEME_F_plain.html`을 직접 고치지 말고 `scripts/build_themes.py`의 `F_plain` CSS를 고친 뒤 `python scripts/build_themes.py`로 F를 다시 만들고 아래처럼 변환한다. `.potx`에는 슬라이드 없이 테마 색(강조 1~3 남색·하늘색·회색, 4~6 50% 밝은 색), Pretendard 테마 글꼴, HTML에서 가장 흔한 제목·글머리 서식이 마스터로 들어간다.
+   ```
+   python scripts/convert.py assets/SYSONG_PPT_THEME_F_plain.html -o 출력폴더 --potx assets/SYSONG_PPT_BASIC.potx
    ```
 
 ## 화면 보기
@@ -203,6 +209,7 @@ description: SYSONG 사내 발표 자료를 16:9 비율 고정 HTML 슬라이드
 ## 변환 참고
 
 - 필요 도구: Edge 또는 Chrome, PowerPoint(없으면 LibreOffice), Python 3, `pymupdf`, `python-pptx`(`pip install pymupdf python-pptx`).
+- PPTX의 테마와 슬라이드 마스터에도 HTML 서식을 넣는다: 브랜드 색(`--navy`·`--sky`·`--gray`·`--ink`)은 테마 색, Pretendard는 테마 글꼴, 가장 흔한 제목·1~2수준 글머리 서식은 마스터 글자 서식. PowerPoint에서 새 슬라이드를 추가해도 같은 서식이 나온다. `--potx 경로`를 붙이면 슬라이드 없는 서식 파일도 만든다.
 - PPTX는 PowerPoint 기본 구조로 만든다.
 
   | HTML | PPTX |

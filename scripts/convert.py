@@ -3,6 +3,10 @@
 사용법
   python convert.py deck.html [-o 출력폴더]   HTML → PPTX → PDF
   python convert.py deck.pptx [-o 출력폴더]   PPT에서 고친 PPTX → PDF
+  --potx 경로                                 PowerPoint 서식 파일(.potx)도 만든다
+
+테마·마스터: HTML의 브랜드 색(--navy·--sky·--gray·--ink), Pretendard, 가장 흔한 제목·글머리 서식을
+PowerPoint 테마 색·글꼴·마스터 글자 서식으로 넣는다. 그래서 PPT에서 새 슬라이드를 추가해도 같은 서식이 된다.
 
 PPTX 구성 (슬라이드마다)
 - 슬라이드 배경: 글자와 아래 개체를 뺀 장식(색 띠, 게이지, 제목 막대 등)만 그린 그림. 선택되지 않는다.
@@ -18,6 +22,7 @@ ponytail: 표의 colspan/rowspan은 지원하지 않는다. 필요해지면 병�
 PDF는 PowerPoint(없으면 LibreOffice)로 PPTX를 저장해 만든다. 그래서 PPT에서 고친 내용이 PDF에 그대로 들어간다.
 """
 import argparse
+import io
 import json
 import os
 import re
@@ -25,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from html import unescape
 from pathlib import Path
 
@@ -34,9 +40,11 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.opc.constants import CONTENT_TYPE as CT, RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
+BASE = Path(__file__).resolve().with_name("base_16x9.pptx")
 EMU = 6350  # 1px. 1920px = 12192000 EMU = 13.333in
 FONT = "Pretendard"
 BULLET_FONT = "Malgun Gothic"  # ■ – — 글리프가 있는 기본 글꼴
@@ -223,6 +231,8 @@ function boxItem(el, st, o, a) {
 }
 
 (async () => {
+  // mark()가 먼저 돌도록 문서 로딩을 기다린다 (글꼴이 캐시에 있으면 fonts.ready가 더 빨리 끝난다)
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r));
   await document.fonts.ready;
   document.body.classList.add('all');  // 전체 보기: 모든 슬라이드를 표시 (zoom은 FLAT_CSS가 1로 고정)
   const out = [...document.querySelectorAll('.slide')].map(s => {
@@ -242,24 +252,26 @@ function boxItem(el, st, o, a) {
     }
     return { notes: (s.querySelector('.desc')?.textContent || '').replace(/\s+/g, ' ').trim(), items };
   });
+  const probe = document.body.appendChild(document.createElement('i'));
+  const vars = Object.fromEntries(['navy', 'sky', 'gray', 'ink'].map(k => { probe.style.color = `var(--${k})`; return [k, getComputedStyle(probe).color]; }));
+  probe.remove();
+  document.documentElement.setAttribute('data-vars', JSON.stringify(vars));
   document.documentElement.setAttribute('data-layout', JSON.stringify(out));
 })();
 })();
 </script>"""
 
 
-def find_browser():
-    for b in BROWSERS:
-        if b and os.path.exists(b):
-            return b
-    sys.exit("Edge 또는 Chrome을 찾지 못했습니다.")
-
-
-def headless(args, profile):
-    return subprocess.run([
-        find_browser(), "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
-        "--window-size=1920,1080", "--virtual-time-budget=10000",  # 웹 글꼴 로딩 대기
-        *args], check=True, capture_output=True, timeout=180).stdout
+def headless(args, profile, made=None):
+    """헤드리스 Edge/Chrome 실행. 결과(출력 또는 made 파일)가 없으면 다음 브라우저로 넘어간다 (업데이트 중인 Edge 등)."""
+    for k, b in enumerate(dict.fromkeys(b for b in BROWSERS if b and os.path.exists(b))):
+        out = subprocess.run([
+            b, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}-{k}",  # 브라우저마다 따로
+            "--window-size=1920,1080", "--virtual-time-budget=10000",  # 웹 글꼴 로딩 대기
+            *args], capture_output=True, timeout=180).stdout
+        if (made.exists() if made else out.strip()):
+            return out
+    sys.exit("Edge 또는 Chrome 헤드리스 실행에 실패했습니다.")
 
 
 def variant(html: Path, tmp: Path, name: str, extra: str) -> Path:
@@ -275,15 +287,15 @@ def variant(html: Path, tmp: Path, name: str, extra: str) -> Path:
 def read_layout(html: Path, tmp: Path):
     page = variant(html, tmp, "layout.html", "<script>window.__LAYOUT__=1</script>" + JS)
     dom = headless(["--dump-dom", page.as_uri()], tmp / "p1")
-    m = re.search(rb'data-layout="([^"]*)"', dom)
+    m, v = re.search(rb'data-layout="([^"]*)"', dom), re.search(rb'data-vars="([^"]*)"', dom)
     if not m:
         sys.exit("슬라이드 배치를 읽지 못했습니다.")
-    return json.loads(unescape(m.group(1).decode("utf-8")))
+    return json.loads(unescape(m.group(1).decode("utf-8"))), json.loads(unescape(v.group(1).decode("utf-8")))
 
 
 def render_backgrounds(html: Path, tmp: Path):
     pdf = tmp / "bg.pdf"
-    headless(["--no-pdf-header-footer", f"--print-to-pdf={pdf}", variant(html, tmp, "bg.html", BG_CSS + JS).as_uri()], tmp / "p2")
+    headless(["--no-pdf-header-footer", f"--print-to-pdf={pdf}", variant(html, tmp, "bg.html", BG_CSS + JS).as_uri()], tmp / "p2", pdf)
     pngs = []
     with pymupdf.open(pdf) as doc:
         for k, page in enumerate(doc):
@@ -555,15 +567,103 @@ def set_background(slide, png: Path):
     slide._element.cSld.insert(0, bg)
 
 
+SCHEME = {"ink": "tx1", "navy": "accent1", "sky": "accent2", "gray": "accent3"}
+
+
+def most_common(xs, key):
+    keys = [key(x) for x in xs]
+    return xs[keys.index(max(keys, key=keys.count))] if xs else None
+
+
+def style_master(prs, layout, brand):
+    """HTML의 색·글꼴·제목·글머리 서식을 테마와 슬라이드 마스터에 넣는다.
+    PowerPoint에서 새 슬라이드를 추가하거나 .potx로 쓸 때 같은 서식이 나온다.
+    ponytail: 개체 위치·바탕색은 PowerPoint 기본 레이아웃 그대로 둔다."""
+    rgb = {k: rgba(v)[0] for k, v in brand.items()}
+    tint = lambda c: RGBColor(*((x + 255) // 2 for x in c))  # 50% 밝게 (차트용)
+    colors = {"dk1": rgb["ink"], "lt1": "FFFFFF", "dk2": rgb["navy"], "lt2": "F4F8FC",
+              "accent1": rgb["navy"], "accent2": rgb["sky"], "accent3": rgb["gray"],
+              "accent4": tint(rgb["sky"]), "accent5": tint(rgb["navy"]), "accent6": tint(rgb["gray"]),
+              "hlink": rgb["sky"], "folHlink": rgb["gray"]}
+    master = prs.slide_master
+    theme = master.part.part_related_by(RT.THEME)
+    th = etree.fromstring(theme.blob)
+    th.set("name", "SYSONG")
+    cs = th.find(f".//{qn('a:clrScheme')}")
+    cs.set("name", "SYSONG")
+    for tag, c in colors.items():
+        el = cs.find(qn(f"a:{tag}"))
+        el.clear()
+        etree.SubElement(el, qn("a:srgbClr"), val=str(c))
+    fs = th.find(f".//{qn('a:fontScheme')}")
+    fs.set("name", "SYSONG")
+    for kind in ("a:majorFont", "a:minorFont"):
+        f = fs.find(qn(kind))
+        f.find(qn("a:latin")).attrib.clear()  # panose 등 원래 글꼴 정보 제거
+        for el in (f.find(qn("a:latin")), f.find(qn("a:ea")), *[x for x in f.findall(qn("a:font")) if x.get("script") == "Hang"]):
+            el.set("typeface", FONT)
+    theme._blob = etree.tostring(th, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+    items = [it for s in layout for it in s["items"]]
+    tx = master._element.find(qn("p:txStyles"))
+    title = most_common([r for it in items if it["type"] == "text" and it["title"] for r in it["runs"][:1]],
+                        lambda r: (r["fs"], r["c"], r["fw"]))
+    if title:
+        d = tx.find(f"{qn('p:titleStyle')}/{qn('a:lvl1pPr')}/{qn('a:defRPr')}")
+        d.set("sz", str(round(title["fs"] * 50)))
+        d.set("b", "1" if title["fw"] >= 600 else "0")
+        d.replace(d.find(qn("a:solidFill")), solid_fill(title["c"]))
+    paras = [p for it in items if it["type"] == "list" for p in it["paras"]]
+    body = tx.find(qn("p:bodyStyle"))
+    lv = []
+    for n in (0, 1):
+        ps = [p for p in paras if p["level"] == n]
+        p = most_common(ps, lambda p: (p["fs"], p["color"], p["fw"], json.dumps(p["marker"], sort_keys=True)))
+        if p:
+            gaps = [round(q["before"]) for q in ps if q["before"] > 0]
+            lv.append({**p, "gap": most_common(gaps, int) or 0})
+    if lv:
+        step = round((lv[-1]["marL"] - lv[0]["marL"]) * EMU) if len(lv) > 1 else 0
+        for n in range(1, 10):
+            src = lv[min(n, len(lv)) - 1]
+            el = level_ppr(f"a:lvl{n}pPr", src)
+            if n > 2:
+                el.set("marL", str(int(el.get("marL")) + (n - 2) * step))
+            old = body.find(qn(f"a:lvl{n}pPr"))
+            old.addnext(el)
+            body.remove(old)
+    # 브랜드 색과 같은 색은 테마 색으로 바꾼다 (PowerPoint에서 테마 색을 바꾸면 따라간다)
+    to_scheme = {str(c): SCHEME[k] for k, c in rgb.items()}
+    for el in list(tx.iter(qn("a:srgbClr"))):
+        if el.get("val") in to_scheme and not len(el):
+            el.addnext(etree.Element(qn("a:schemeClr"), val=to_scheme[el.get("val")]))
+            el.getparent().remove(el)
+
+
+def save_potx(pptx: Path, potx: Path):
+    """슬라이드를 뺀 PowerPoint 서식 파일(.potx)로 저장한다. 테마·마스터·레이아웃만 남는다."""
+    prs = Presentation(pptx)
+    ids = prs.slides._sldIdLst
+    for sid in list(ids):
+        prs.part.drop_rel(sid.rId)
+        ids.remove(sid)
+    buf = io.BytesIO()
+    prs.save(buf)
+    with zipfile.ZipFile(buf) as zin, zipfile.ZipFile(potx, "w", zipfile.ZIP_DEFLATED) as zout:
+        for n in zin.namelist():  # 패키지 형식만 서식 파일로 바꾼다
+            d = zin.read(n)
+            zout.writestr(n, d.replace(CT.PML_PRESENTATION_MAIN.encode(), CT.PML_TEMPLATE_MAIN.encode()) if n == "[Content_Types].xml" else d)
+
+
 def html_to_pptx(html: Path, pptx: Path):
-    with tempfile.TemporaryDirectory() as t:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         tmp = Path(t)
-        layout = read_layout(html, tmp)
+        layout, brand = read_layout(html, tmp)
         pngs = render_backgrounds(html, tmp)
         if len(pngs) != len(layout):
             sys.exit(f"슬라이드 {len(layout)}장인데 배경이 {len(pngs)}장입니다. 내용 넘침이나 @page 설정을 확인하세요.")
-        prs = Presentation()
-        prs.slide_width, prs.slide_height = E(1920), E(1080)
+        prs = Presentation(BASE)  # PowerPoint가 만든 빈 16:9 (기본 레이아웃 11종)
+        style_master(prs, layout, brand)
         title_only = prs.slide_layouts[5]  # 제목만
         for s, png in zip(layout, pngs):
             slide = prs.slides.add_slide(title_only)
@@ -609,6 +709,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src", help="발표 HTML 또는 PPT에서 고친 PPTX")
     ap.add_argument("-o", "--out", help="출력 폴더 (기본: 원본과 같은 폴더)")
+    ap.add_argument("--potx", metavar="경로", help="PowerPoint 서식 파일(.potx)도 만든다 (슬라이드 없이 테마·마스터만)")
     a = ap.parse_args()
 
     src = Path(a.src).resolve()
@@ -623,6 +724,9 @@ def main():
     else:
         expected = html_to_pptx(src, pptx)
     pptx_to_pdf(pptx, pdf)
+    if a.potx:
+        save_potx(pptx, Path(a.potx).resolve())
+        print(f"POTX: {Path(a.potx).resolve()}")
 
     with pymupdf.open(pdf) as doc:
         pages, rect = len(doc), doc[0].rect

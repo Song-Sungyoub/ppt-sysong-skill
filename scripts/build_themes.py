@@ -1,4 +1,4 @@
-"""A_basic 테마를 바탕으로 B~E 테마 HTML을 다시 만든다.
+"""A_basic 테마를 바탕으로 B~F 테마 HTML을 다시 만든다.
 
 사용법: python scripts/build_themes.py
 - A_basic이 원본이다. 공통 구조·뷰어·스크립트는 A만 고치고 이 스크립트를 실행한다.
@@ -113,6 +113,26 @@ VARIANTS = {
   @keyframes gauge-foot { from { width: calc(var(--prev) * 100%); } to { width: calc(var(--progress) * 100%); } }
   @keyframes gauge-divider { from { width: calc(var(--prev) * 1520px); } to { width: calc(var(--progress) * 1520px); } }
   @keyframes gauge-end { from { width: calc(var(--prev) * 100%); } to { width: 100%; } }
+"""),
+"F_plain": ("기본 서식", """
+  /* 테마 F: 기본 서식 — 장식 없음. 제목·본문은 검정, 색은 글머리 기호·강조 글자·쪽 번호·표 머리에만.
+     변환하면 이 글자 서식이 PowerPoint 마스터가 되고, --potx로 PowerPoint 서식 파일도 만든다. */
+  .cover, .divider, .end { background: #fff; color: var(--ink); }
+  .cover .bar, .end .stripe, .head::before, .foot::before { display: none; }
+  .cover .sub, .cover .meta, .divider p { opacity: 1; }
+  .cover .meta b { color: var(--ink); }
+  .head { border-bottom: 0; }
+  .head h2, .card h3, .card.dark h3, .kpi .v, .end h1 { color: var(--ink); }
+  .foot .no { font-weight: 400; color: var(--gray); }
+  ul.bul ul, .card.dark ul.bul ul { color: var(--ink); }
+  ul.bul ul li::before { color: var(--gray); }
+  .divider .num { color: var(--sky); }
+  .card h3 { border-bottom: 0; padding-bottom: 0; }
+  .card.dark { background: none; color: var(--ink); border-color: var(--line); }
+  .kpi { background: none; border-top: 2px solid var(--line); padding: 40px 0; }
+  .kpi:nth-child(n) { border-color: var(--line); }
+  .note { background: none; border-left-width: 6px; }
+  .end p { color: var(--gray); }
 """),
 }
 

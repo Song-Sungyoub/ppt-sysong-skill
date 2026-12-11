@@ -14,7 +14,7 @@ You (or the agent) edit slides in HTML, review them in the browser, and convert 
 
 ## Themes
 
-Five themes share the same three colors, the same eight slide layouts, and the same viewer. Only the visual style differs. Pick one per deck. If none is specified, the agent uses **A. Basic**.
+Six themes share the same three colors, the same eight slide layouts, and the same viewer. Only the visual style differs. Pick one per deck. If none is specified, the agent uses **A. Basic**.
 
 To compare them in the browser, open [`assets/compare.html`](assets/compare.html).
 
@@ -62,21 +62,19 @@ The gauge sits at the bottom edge, just above the footer, because that area alre
 
 ![Theme E: Gauge](docs/images/theme-e-gauge.png)
 
-## PowerPoint template
+### F. Plain (PowerPoint template)
 
-`assets/SYSONG_PPT_BASIC.potx`
+`assets/SYSONG_PPT_THEME_F_plain.html`
 
-A plain 16:9 PowerPoint template for decks made directly in PowerPoint, without the HTML step. It has no decoration: only the theme colors, fonts, and text styles are set, on PowerPoint's standard layouts.
+No decoration. Titles and body text are black; color appears only on bullets (sky-blue ■, gray –), accent text, section numbers, and the table header. It is also the source of the PowerPoint template `assets/SYSONG_PPT_BASIC.potx`, so you edit the template in HTML and convert it:
 
-- **Text:** titles and body text are black; titles are bold. Color appears only on bullets and accent text
-- **Bullets:** level 1 uses a sky-blue (`#00A1E4`) ■; level 2 and below use a gray (`#807F83`) –
-- **Accent text:** pick the sky-blue theme color (Accent 2) from the font color menu
-- **Theme colors:** Accent 1–3 are navy, sky blue, and gray; Accent 4–6 are their 50% tints for charts. The default table style uses a navy header
-- **Fonts:** Pretendard for headings and body text
+```bash
+python scripts/convert.py assets/SYSONG_PPT_THEME_F_plain.html -o out --potx assets/SYSONG_PPT_BASIC.potx
+```
 
-Double-click the `.potx` to start a new deck, or apply it to an existing deck with **Design → Themes → Browse for Themes**.
+The `.potx` has no slides, only the theme and slide master: brand colors as theme colors (Accent 1–3 navy, sky blue, gray; Accent 4–6 their 50% tints for charts), Pretendard as the theme font, and the title and bullet styles of the HTML. Double-click it to start a deck in PowerPoint, or apply it with **Design → Themes → Browse for Themes**.
 
-![PowerPoint template](docs/images/basic-template.png)
+![Theme F: Plain](docs/images/theme-f-plain.png)
 
 ## Install
 
@@ -194,6 +192,8 @@ python scripts/convert.py out/my-deck.pptx
 
 Do not convert the HTML again after editing in PowerPoint, or your PowerPoint edits will be overwritten.
 
+Every converted PPTX also carries the HTML's styles in its theme and slide master: brand colors as theme colors, Pretendard as the theme font, and the deck's most common title and bullet styles. Slides you add in PowerPoint with **New Slide** get the same look. Add `--potx path.potx` to also save the theme and master as a PowerPoint template without slides.
+
 ## Avoiding AI slop
 
 The skill tells the agent how to remove the patterns that make generated decks feel machine-written, with before/after examples. The full rules are in the "AI 티 없애기" section of [`SKILL.md`](SKILL.md):
@@ -209,17 +209,17 @@ Before the final conversion, the agent runs a buzzword and emoji scan, a sentenc
 
 ## Customizing themes
 
-`A_basic` is the source. B through E are generated from it.
+`A_basic` is the source. B through F are generated from it.
 
 1. To change shared structure, the viewer, or scripts, edit `assets/SYSONG_PPT_THEME_A_basic.html` only.
-2. To change how B through E look, edit their CSS overrides in `scripts/build_themes.py`.
+2. To change how B through F look, edit their CSS overrides in `scripts/build_themes.py`.
 3. Regenerate the other themes:
 
 ```bash
 python scripts/build_themes.py
 ```
 
-Do not edit the B through E files directly. Your changes would be overwritten the next time the script runs.
+Do not edit the B through F files directly. Your changes would be overwritten the next time the script runs.
 
 ## Notes
 
@@ -235,11 +235,12 @@ Do not edit the B through E files directly. Your changes would be overwritten th
 ```
 SKILL.md                  Agent instructions
 assets/
-  SYSONG_PPT_THEME_*.html Five themes, each with eight sample slides
+  SYSONG_PPT_THEME_*.html Six themes, each with eight sample slides
   compare.html            Side-by-side theme comparison
-  SYSONG_PPT_BASIC.potx   Plain PowerPoint template (colors and fonts only)
+  SYSONG_PPT_BASIC.potx   PowerPoint template made from theme F
 scripts/
   convert.py              HTML → editable PPTX → PDF (PowerPoint)
-  build_themes.py         Regenerates themes B–E from A
+  base_16x9.pptx          Blank 16:9 PowerPoint file the PPTX is built on
+  build_themes.py         Regenerates themes B–F from A
 docs/images/              README previews
 ```
